@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GRIT — Build Unstoppable Habits</title>
+  <meta name="description" content="Track goals, crush tasks, and build momentum with GRIT." />
+  <meta name="theme-color" content="#0a0a0f" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════
+     APP SHELL
+═══════════════════════════════════════════════════════════ -->
+<div id="app">
+
+  <!-- ── Sidebar ──────────────────────────────────────────── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-top">
+      <div class="logo">
+        <span class="logo-mark">G</span>
+        <span class="logo-text">GRIT</span>
+      </div>
+      <button class="sidebar-close" id="sidebarClose" aria-label="Close menu">✕</button>
+    </div>
+
+    <div class="profile-card">
+      <div class="avatar" id="navAvatar">Y</div>
+      <div class="profile-info">
+        <div class="profile-name" id="navName">You</div>
+        <div class="profile-level">
+          <span class="level-badge" id="navLevel">Lv 1</span>
+          <div class="xp-bar-wrap">
+            <div class="xp-bar" id="navXpBar" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item active" data-view="dashboard">
+        <span class="nav-icon">◈</span> Dashboard
+      </button>
+      <button class="nav-item" data-view="tasks">
+        <span class="nav-icon">◻</span> Tasks
+      </button>
+      <button class="nav-item" data-view="goals">
+        <span class="nav-icon">◎</span> Goals
+      </button>
+      <button class="nav-item" data-view="stats">
+        <span class="nav-icon">▦</span> Stats
+      </button>
+      <button class="nav-item" data-view="achievements">
+        <span class="nav-icon">✦</span> Achievements
+      </button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <button class="nav-item" data-view="settings">
+        <span class="nav-icon">⊙</span> Settings
+      </button>
+      <div class="streak-pill" id="sidebarStreak">
+        <span>🔥</span> <span id="streakCount">0</span> day streak
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Overlay ────────────────────────────────────────────── -->
+  <div class="overlay" id="overlay"></div>
+
+  <!-- ── Main ──────────────────────────────────────────────── -->
+  <main class="main">
+
+    <!-- Top bar -->
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+      <h1 class="view-title" id="viewTitle">Dashboard</h1>
+      <div class="topbar-right">
+        <div class="topbar-streak">🔥 <span id="topStreak">0</span></div>
+        <div class="notif-btn" id="notifBtn" aria-label="Notifications">
+          <span class="notif-icon">🔔</span>
+          <span class="notif-badge hidden" id="notifBadge">0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Views container -->
+    <div class="views">
+
+      <!-- ──────────────────────── DASHBOARD ──────────────── -->
+      <section class="view active" id="view-dashboard">
+        <div class="view-inner">
+
+          <div class="greeting-row">
+            <div>
+              <p class="greeting-label">Good <span id="timeOfDay">morning</span>,</p>
+              <h2 class="greeting-name" id="greetingName">You</h2>
+            </div>
+            <div class="today-ring" id="todayRing">
+              <svg viewBox="0 0 60 60">
+                <circle cx="30" cy="30" r="26" class="ring-bg"/>
+                <circle cx="30" cy="30" r="26" class="ring-fill" id="ringFill"
+                        stroke-dasharray="163.4" stroke-dashoffset="163.4"/>
+              </svg>
+              <div class="ring-label">
+                <span id="ringDone">0</span>/<span id="ringTotal">0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick stats -->
+          <div class="stats-grid">
+            <div class="stat-card" data-accent="orange">
+              <div class="stat-icon">🔥</div>
+              <div class="stat-value" id="dashStreak">0</div>
+              <div class="stat-label">Day Streak</div>
+            </div>
+            <div class="stat-card" data-accent="blue">
+              <div class="stat-icon">◎</div>
+              <div class="stat-value" id="dashGoals">0</div>
+              <div class="stat-label">Active Goals</div>
+            </div>
+            <div class="stat-card" data-accent="green">
+              <div class="stat-icon">✅</div>
+              <div class="stat-value" id="dashDone">0</div>
+              <div class="stat-label">Done Today</div>
+            </div>
+            <div class="stat-card" data-accent="purple">
+              <div class="stat-icon">✦</div>
+              <div class="stat-value" id="dashAch">0</div>
+              <div class="stat-label">Achievements</div>
+            </div>
+          </div>
+
+          <!-- Today's tasks quick panel -->
+          <div class="section-header">
+            <h3 class="section-title">Today's Focus</h3>
+            <button class="btn-text" data-view="tasks">See all →</button>
+          </div>
+          <div class="task-list" id="dashTasks">
+            <div class="empty-state">
+              <p>No tasks yet.<br>Add one and get moving.</p>
+              <button class="btn btn-primary" id="dashAddTask">+ Add Task</button>
+            </div>
+          </div>
+
+          <!-- Active goals preview -->
+          <div class="section-header" style="margin-top:2rem">
+            <h3 class="section-title">Goals in Progress</h3>
+            <button class="btn-text" data-view="goals">See all →</button>
+          </div>
+          <div class="goals-preview" id="dashGoalsList">
+            <div class="empty-state">
+              <p>No active goals.<br>Set one and start working.</p>
+              <button class="btn btn-primary" id="dashAddGoal">+ Add Goal</button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ──────────────────────── TASKS ───────────────────── -->
+      <section class="view" id="view-tasks">
+        <div class="view-inner">
+
+          <div class="tasks-toolbar">
+            <div class="filter-tabs" id="taskFilterTabs">
+              <button class="filter-tab active" data-filter="today">Today</button>
+              <button class="filter-tab" data-filter="all">All</button>
+              <button class="filter-tab" data-filter="pending">Pending</button>
+              <button class="filter-tab" data-filter="done">Done</button>
+            </div>
+            <button class="btn btn-primary btn-sm" id="openAddTask">+ Task</button>
+          </div>
+
+          <div class="search-wrap">
+            <input class="search-input" type="search" id="taskSearch" placeholder="Search tasks…" />
+          </div>
+
+          <div class="task-list" id="mainTaskList">
+            <!-- populated by JS -->
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ──────────────────────── GOALS ───────────────────── -->
+      <section class="view" id="view-goals">
+        <div class="view-inner">
+
+          <div class="tasks-toolbar">
+            <div class="filter-tabs" id="goalFilterTabs">
+              <button class="filter-tab active" data-filter="active">Active</button>
+              <button class="filter-tab" data-filter="completed">Completed</button>
+              <button class="filter-tab" data-filter="all">All</button>
+            </div>
+            <button class="btn btn-primary btn-sm" id="openAddGoal">+ Goal</button>
+          </div>
+
+          <div class="goals-grid" id="mainGoalsList">
+            <!-- populated by JS -->
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ──────────────────────── STATS ───────────────────── -->
+      <section class="view" id="view-stats">
+        <div class="view-inner">
+
+          <div class="stats-summary">
+            <div class="big-stat">
+              <span class="big-stat-value" id="statsTotalDone">0</span>
+              <span class="big-stat-label">Tasks Completed</span>
+            </div>
+            <div class="big-stat">
+              <span class="big-stat-value" id="statsRate">0%</span>
+              <span class="big-stat-label">Completion Rate</span>
+            </div>
+            <div class="big-stat">
+              <span class="big-stat-value" id="statsStreak">0</span>
+              <span class="big-stat-label">Best Streak</span>
+            </div>
+          </div>
+
+          <!-- Week chart -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Last 7 Days</h3>
+            </div>
+            <div class="week-chart" id="weekChart">
+              <!-- bars populated by JS -->
+            </div>
+          </div>
+
+          <!-- XP / Level progress -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Experience</h3>
+              <span class="card-badge" id="statsLevel">Level 1</span>
+            </div>
+            <div class="xp-progress-wrap">
+              <div class="xp-progress-bar">
+                <div class="xp-progress-fill" id="statsXpBar" style="width:0%"></div>
+              </div>
+              <div class="xp-labels">
+                <span id="statsXpCurrent">0 XP</span>
+                <span id="statsXpNext">Next: 100 XP</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Category breakdown -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Goal Categories</h3>
+            </div>
+            <div class="category-bars" id="categoryBars">
+              <!-- populated by JS -->
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ──────────────────────── ACHIEVEMENTS ────────────── -->
+      <section class="view" id="view-achievements">
+        <div class="view-inner">
+          <div class="ach-header">
+            <p class="ach-subtitle" id="achSubtitle">0 of 12 unlocked</p>
+          </div>
+          <div class="ach-grid" id="achGrid">
+            <!-- populated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ──────────────────────── SETTINGS ────────────────── -->
+      <section class="view" id="view-settings">
+        <div class="view-inner">
+
+          <div class="card">
+            <div class="card-header"><h3 class="card-title">Profile</h3></div>
+            <div class="settings-group">
+              <label class="setting-label">Your Name</label>
+              <input class="setting-input" type="text" id="settingName" placeholder="Enter name" />
+              <button class="btn btn-primary" id="saveName">Save</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3 class="card-title">Accent Color</h3></div>
+            <div class="color-swatches" id="colorSwatches">
+              <button class="swatch active" data-color="#ff6b35" style="--c:#ff6b35"></button>
+              <button class="swatch" data-color="#f72585" style="--c:#f72585"></button>
+              <button class="swatch" data-color="#7209b7" style="--c:#7209b7"></button>
+              <button class="swatch" data-color="#3a86ff" style="--c:#3a86ff"></button>
+              <button class="swatch" data-color="#06d6a0" style="--c:#06d6a0"></button>
+              <button class="swatch" data-color="#ffd166" style="--c:#ffd166"></button>
+              <button class="swatch" data-color="#ef476f" style="--c:#ef476f"></button>
+              <button class="swatch" data-color="#118ab2" style="--c:#118ab2"></button>
+            </div>
+          </div>
+
+          <div class="card danger-card">
+            <div class="card-header"><h3 class="card-title">Danger Zone</h3></div>
+            <p class="danger-desc">This will permanently erase all your data.</p>
+            <button class="btn btn-danger" id="resetBtn">Reset All Data</button>
+          </div>
+
+        </div>
+      </section>
+
+    </div><!-- /views -->
+  </main>
+
+</div><!-- /app -->
+
+<!-- ═══════════════════════════════════════════════════════════
+     MODALS
+═══════════════════════════════════════════════════════════ -->
+
+<!-- Add / Edit Task Modal -->
+<div class="modal-overlay hidden" id="taskModalOverlay">
+  <div class="modal" id="taskModal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="taskModalTitle">Add Task</h2>
+      <button class="modal-close" id="closeTaskModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="taskEditId" />
+      <div class="form-group">
+        <label class="form-label">Task Title *</label>
+        <input class="form-input" type="text" id="taskTitleInput" placeholder="What do you need to do?" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Priority</label>
+          <select class="form-select" id="taskPriorityInput">
+            <option value="low">🟢 Low</option>
+            <option value="medium" selected>🟡 Medium</option>
+            <option value="high">🔴 High</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Due Date</label>
+          <input class="form-input" type="date" id="taskDueInput" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Link to Goal</label>
+        <select class="form-select" id="taskGoalInput">
+          <option value="">— No Goal —</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="cancelTaskModal">Cancel</button>
+      <button class="btn btn-primary" id="saveTask">Save Task</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add / Edit Goal Modal -->
+<div class="modal-overlay hidden" id="goalModalOverlay">
+  <div class="modal" id="goalModal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="goalModalTitle">Add Goal</h2>
+      <button class="modal-close" id="closeGoalModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="goalEditId" />
+      <div class="form-group">
+        <label class="form-label">Goal Title *</label>
+        <input class="form-input" type="text" id="goalTitleInput" placeholder="What do you want to achieve?" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea class="form-input form-textarea" id="goalDescInput" placeholder="Why does this matter to you?"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <select class="form-select" id="goalCategoryInput">
+            <option value="personal">Personal</option>
+            <option value="health">Health</option>
+            <option value="career">Career</option>
+            <option value="finance">Finance</option>
+            <option value="learning">Learning</option>
+            <option value="creative">Creative</option>
+            <option value="social">Social</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Target Date</label>
+          <input class="form-input" type="date" id="goalDateInput" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Color</label>
+        <div class="color-swatches inline" id="goalColorSwatches">
+          <button class="swatch active" data-color="#ff6b35" style="--c:#ff6b35"></button>
+          <button class="swatch" data-color="#f72585" style="--c:#f72585"></button>
+          <button class="swatch" data-color="#7209b7" style="--c:#7209b7"></button>
+          <button class="swatch" data-color="#3a86ff" style="--c:#3a86ff"></button>
+          <button class="swatch" data-color="#06d6a0" style="--c:#06d6a0"></button>
+          <button class="swatch" data-color="#ffd166" style="--c:#ffd166"></button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="cancelGoalModal">Cancel</button>
+      <button class="btn btn-primary" id="saveGoal">Save Goal</button>
+    </div>
+  </div>
+</div>
+
+<!-- Goal Detail Modal -->
+<div class="modal-overlay hidden" id="goalDetailOverlay">
+  <div class="modal modal-lg" id="goalDetailModal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="goalDetailTitle">Goal</h2>
+      <button class="modal-close" id="closeGoalDetail">✕</button>
+    </div>
+    <div class="modal-body" id="goalDetailBody">
+      <!-- populated by JS -->
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Delete -->
+<div class="modal-overlay hidden" id="confirmOverlay">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <h2 class="modal-title">Confirm Delete</h2>
+    </div>
+    <div class="modal-body">
+      <p id="confirmText">Are you sure?</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="confirmCancel">Cancel</button>
+      <button class="btn btn-danger" id="confirmOk">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast notifications -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Achievement popup -->
+<div class="ach-popup hidden" id="achPopup">
+  <div class="ach-popup-icon" id="achPopupIcon">🏆</div>
+  <div class="ach-popup-content">
+    <div class="ach-popup-label">Achievement Unlocked!</div>
+    <div class="ach-popup-title" id="achPopupTitle">Title</div>
+    <div class="ach-popup-xp" id="achPopupXP">+50 XP</div>
+  </div>
+</div>
+
+<!-- Level-up popup -->
+<div class="level-popup hidden" id="levelPopup">
+  <div class="level-popup-inner">
+    <div class="level-popup-emoji">⚡</div>
+    <div class="level-popup-label">Level Up!</div>
+    <div class="level-popup-value" id="levelPopupValue">Level 2</div>
+  </div>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
